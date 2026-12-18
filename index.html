@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1769e8">
+  <meta name="description" content="বাংলাদেশের মানুষের জন্য anonymous text chat demo">
+  <title>Strangerly — Meet Someone New</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Strangerly home">
+      <span class="brand-mark">S</span><span>strangerly</span>
+    </a>
+    <div class="top-status"><span class="pulse"></span> Bangladesh chat</div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" id="intro">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> ANONYMOUS CONVERSATIONS</div>
+      <h1>Meet someone new.<br><span>Stay anonymous.</span></h1>
+      <p class="lead">নতুন মানুষের সঙ্গে কথা বলুন। কোনো অ্যাকাউন্ট নয়, শুধু একটি সুন্দর কথোপকথন।</p>
+
+      <div class="start-card">
+        <div class="card-icon">✦</div>
+        <h2>আপনার কথোপকথন শুরু হোক</h2>
+        <p class="muted">আপনার ভাষা বেছে নিন, তারপর একজন অপরিচিত মানুষের সঙ্গে যুক্ত হোন।</p>
+
+        <label for="language">Chat language</label>
+        <select id="language">
+          <option value="bn">বাংলা (Bangla)</option>
+          <option value="en">English</option>
+          <option value="any">Any language</option>
+        </select>
+
+        <label class="age-check">
+          <input type="checkbox" id="adult-confirm">
+          <span>আমি নিশ্চিত করছি যে আমার বয়স ১৮ বছর বা তার বেশি।</span>
+        </label>
+        <p class="safety-note">এই ডেমোটি ১৮+ ব্যবহারের জন্য। এটি কেবল স্ব-ঘোষণা, প্রকৃত বয়স যাচাই নয়।</p>
+        <button id="start-btn" class="primary-btn">Start chatting <span>→</span></button>
+        <p class="fine-print">No profile · No public username · Text only</p>
+        <p id="start-error" class="error" role="alert"></p>
+      </div>
+
+      <div class="feature-row">
+        <div><span class="feature-icon">◉</span><b>Anonymous</b><small>কোনো প্রোফাইল নয়</small></div>
+        <div><span class="feature-icon">↗</span><b>Instant match</b><small>র‍্যান্ডম কানেকশন</small></div>
+        <div><span class="feature-icon">⌑</span><b>Privacy-minded</b><small>টেক্সট-অনলি ডেমো</small></div>
+      </div>
+    </section>
+
+    <section class="chat-view hidden" id="chat-view" aria-live="polite">
+      <div class="chat-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> PRIVATE SESSION</div>
+          <h2>Your conversation</h2>
+        </div>
+        <button id="leave-btn" class="ghost-btn">Leave chat</button>
+      </div>
+      <div class="chat-card">
+        <div class="chat-top">
+          <div class="stranger-avatar">?</div>
+          <div class="stranger-info"><b>Stranger</b><small id="connection-state">Connecting…</small></div>
+          <span class="secure-label">● Anonymous</span>
+        </div>
+        <div id="messages" class="messages">
+          <div class="system-message">কাউকে ব্যক্তিগত তথ্য দেবেন না। সম্মানজনকভাবে কথা বলুন।</div>
+        </div>
+        <div id="notice" class="notice" role="status"></div>
+        <form id="message-form" class="composer">
+          <input id="message-input" maxlength="1000" autocomplete="off" placeholder="Write a message…" aria-label="Write a message" disabled>
+          <button id="send-btn" type="submit" aria-label="Send message" disabled>➤</button>
+        </form>
+        <div class="chat-actions">
+          <button id="next-btn" class="next-btn" disabled>↻ Next stranger</button>
+          <button id="report-btn" class="report-btn" disabled>⚑ Report</button>
+        </div>
+      </div>
+      <p class="chat-footnote">চ্যাটে ফোন নম্বর, ঠিকানা, পাসওয়ার্ড বা ব্যক্তিগত তথ্য শেয়ার করবেন না।</p>
+    </section>
+  </main>
+
+  <footer><span>© 2026 Strangerly</span><span>Be kind. Stay safe.</span></footer>
+
+  <dialog id="report-dialog" class="report-dialog">
+    <form method="dialog" id="report-form">
+      <div class="dialog-mark">⚑</div>
+      <h3>Report this user</h3>
+      <p>কী ধরনের সমস্যা হয়েছে?</p>
+      <label class="radio-option"><input type="radio" name="category" value="harassment" checked> Harassment / abusive messages</label>
+      <label class="radio-option"><input type="radio" name="category" value="spam"> Spam / unwanted links</label>
+      <label class="radio-option"><input type="radio" name="category" value="sexual"> Sexual or inappropriate content</label>
+      <label class="radio-option"><input type="radio" name="category" value="other"> Other safety concern</label>
+      <div class="dialog-actions">
+        <button class="ghost-btn" value="cancel">Cancel</button>
+        <button id="submit-report" class="primary-btn" value="report">Submit report</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
